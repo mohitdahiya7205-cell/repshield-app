@@ -1,4 +1,7 @@
 generator client {
+  provider = "prisma-client-js"
+}
+
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
@@ -17,39 +20,35 @@ model User {
 }
 
 model Store {
-  id             String     @id @default(cuid())
+  id             String    @id @default(cuid())
   name           String
-  slug           String     @unique
+  slug           String    @unique
   googleMapsUrl  String
   whatsappNumber String?
-  discountOffer  String     @default("10% OFF")
+  discountOffer  String?
   userId         String
-  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  feedbacks      Feedback[]
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviews        Review[]
   vouchers       Voucher[]
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 }
 
-model Feedback {
+model Review {
   id        String   @id @default(cuid())
   rating    Int
-  category  String?
-  message   String?
-  phone     String?
+  feedback  String?
   storeId   String
   store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 }
 
 model Voucher {
-  id             String    @id @default(cuid())
-  code           String    @unique
-  discount       String
-  isRedeemed     Boolean   @default(false)
-  redeemedAmount Float?
-  redeemedAt     DateTime?
-  storeId        String
-  store          Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  createdAt      DateTime  @default(now())
+  id        String   @id @default(cuid())
+  code      String   @unique
+  discount  String
+  status    String   @default("PENDING") // PENDING, REDEEMED
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
 }
