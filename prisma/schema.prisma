@@ -1,0 +1,55 @@
+generator client {
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      String   @default("OWNER")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  stores    Store[]
+}
+
+model Store {
+  id             String     @id @default(cuid())
+  name           String
+  slug           String     @unique
+  googleMapsUrl  String
+  whatsappNumber String?
+  discountOffer  String     @default("10% OFF")
+  userId         String
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  feedbacks      Feedback[]
+  vouchers       Voucher[]
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+}
+
+model Feedback {
+  id        String   @id @default(cuid())
+  rating    Int
+  category  String?
+  message   String?
+  phone     String?
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Voucher {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  discount       String
+  isRedeemed     Boolean   @default(false)
+  redeemedAmount Float?
+  redeemedAt     DateTime?
+  storeId        String
+  store          Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  createdAt      DateTime  @default(now())
+}
